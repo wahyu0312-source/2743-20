@@ -227,7 +227,7 @@
         <span class="print-text"></span>
       </div>
 
-      <div style="margin:2mm 0;">
+      <div style="margin:2mm 0%;">
         <label style="font-weight:bold;">[備考]</label>
         <input type="text" name="bikou" style="width:70%;" />
       </div>
@@ -268,14 +268,39 @@
 
     // ====== UTIL & UI ======
     function updateStampPreview(id, src) { document.getElementById(id).src = src || ''; }
+
+    // ⛑️ CLEAR: pertahankan 製造No (prefix & suffix) apa adanya
     function clearAllFields() {
       const form = document.getElementById('inspection-form');
+
+      // simpan prefix & suffix saat ini
+      const prefixEl = document.querySelector('.serial-prefix');
+      const suffixEl = document.querySelector('input[name="serial_no_suffix"]');
+      const savedPrefix = prefixEl ? prefixEl.textContent : '';
+      const savedSuffix = suffixEl ? suffixEl.value : '';
+
+      // reset form
       form.reset();
+
+      // kembalikan serial
+      if (prefixEl) prefixEl.textContent = savedPrefix;
+      if (suffixEl) {
+        suffixEl.value = savedSuffix;
+        suffixEl.dispatchEvent(new Event('input', { bubbles:true }));
+      }
+
+      // bersihkan lain-lain
       ['stamp1','stamp2'].forEach(id => document.getElementById(id).src = '');
       form.querySelectorAll('.td-measure-grid input.invalid').forEach(el => el.classList.remove('invalid'));
+
+      // re-wire
       wireDateMirror(); wireEnterNavigationAll(); wireSerialMirror();
       wireSoftRequired(); markSoftRequired();
-      setTodayIfEmpty('hakkohiduke'); applyPrefix();
+
+      // isi tanggal terbit jika kosong
+      setTodayIfEmpty('hakkohiduke');
+
+      // penting: JANGAN panggil applyPrefix() di sini agar prefix tidak berubah
     }
 
     (function wireMeasureValidation() {
